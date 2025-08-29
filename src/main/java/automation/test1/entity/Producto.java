@@ -1,0 +1,81 @@
+package automation.test1.entity;
+
+import jakarta.annotation.Nullable;
+import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.PositiveOrZero;
+
+@Entity
+@Table(name = "productos")
+public class Producto {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @NotBlank(message = "El nombre del producto no puede estar vacio")
+    @Column(nullable = false, length = 100)
+    private String nombre;
+
+    @NotNull(message = "El precio no puede estar vacio")
+    @Positive(message = "El precio debe ser mayor que cero 0")
+    @Column(nullable = false, precision = 10, scale = 2)
+    private Double precio;
+
+    @NotNull(message = "El stock no puede estar vacio")
+    @PositiveOrZero(message = "El stock debe ser mayor o igual a cero 0")
+    @Column(nullable = false)
+    private Integer stock;
+
+    // Constructor
+
+    public Producto(String nombre, Double precio, Integer stock) {
+        this.nombre = nombre;
+        this.precio = precio;
+        this.stock = stock;
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public String getNombre() {
+        return nombre;
+    }
+
+    public void setNombre(String nombre) {
+        this.nombre = nombre;
+    }
+
+    public Double getPrecio() {
+        return precio;
+    }
+
+    public void setPrecio(Double precio) {
+        this.precio = precio;
+    }
+
+    public Integer getStock() {
+        return stock;
+    }
+
+    public void setStock(Integer stock) {
+        this.stock = stock;
+    }
+
+    @Override
+    public String toString(){
+        return "Producto{" +
+                "id=" + id +
+                ", nombre='" + nombre + '\'' +
+                ", precio=" + precio +
+                ", stock=" + stock +
+                '}';
+    }
+}
