@@ -61,6 +61,53 @@ public class ProductoServiceImpl implements ProductoService {
     }
 
     @Override
+    public Producto actualizarProductoParcial(Long id, Producto producto) {
+        Producto productoExistente = productoRepository.findById(id)
+                .orElseThrow(() -> new ProductoNotFoundException(id));
+
+        // Solo actualizar campos que no sean nulos
+        if (producto.getNombre() != null && !producto.getNombre().trim().isEmpty()) {
+            productoExistente.setNombre(producto.getNombre());
+        }
+
+        if (producto.getPrecio() != null && producto.getPrecio() > 0) {
+            productoExistente.setPrecio(producto.getPrecio());
+        }
+
+        if (producto.getStock() != null && producto.getStock() >= 0) {
+            productoExistente.setStock(producto.getStock());
+        }
+
+        return productoRepository.save(productoExistente);
+    }
+
+    @Override
+    public Producto actualizarStock(Long id, Integer nuevoStock) {
+        Producto producto = productoRepository.findById(id)
+                .orElseThrow(() -> new ProductoNotFoundException(id));
+
+        if (nuevoStock < 0) {
+            throw new IllegalArgumentException("El stock no puede ser negativo");
+        }
+
+        producto.setStock(nuevoStock);
+        return productoRepository.save(producto);
+    }
+
+    @Override
+    public Producto actualizarPrecio(Long id, Double nuevoPrecio) {
+        Producto producto = productoRepository.findById(id)
+                .orElseThrow(() -> new ProductoNotFoundException(id));
+
+        if (nuevoPrecio <= 0) {
+            throw new IllegalArgumentException("El precio debe ser mayor que cero");
+        }
+
+        producto.setPrecio(nuevoPrecio);
+        return productoRepository.save(producto);
+    }
+
+    @Override
     public void eliminarProducto(Long id) {
         if (!productoRepository.existsById(id)) {
             throw new ProductoNotFoundException(id);

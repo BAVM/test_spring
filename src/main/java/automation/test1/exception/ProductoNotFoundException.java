@@ -6,7 +6,8 @@ public class ProductoNotFoundException extends RuntimeException {
         super ("Producto no encontrado con ID: " + id);
     }
 
-    public ProductoNotFoundException(String message) {
+    public ProductoNotFoundException(String message)
+    {
         super(message);
     }
 

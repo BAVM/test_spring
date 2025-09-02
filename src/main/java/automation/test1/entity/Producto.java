@@ -15,21 +15,22 @@ public class Producto {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @NotBlank(message = "El nombre del producto no puede estar vacio")
+    @NotBlank(message = "El nombre no puede estar vacío")
     @Column(nullable = false, length = 100)
     private String nombre;
 
-    @NotNull(message = "El precio no puede estar vacio")
-    @Positive(message = "El precio debe ser mayor que cero 0")
+    @NotNull(message = "El precio no puede ser nulo")
+    @Positive(message = "El precio debe ser mayor que cero")
     @Column(nullable = false, precision = 10, scale = 2)
     private Double precio;
 
-    @NotNull(message = "El stock no puede estar vacio")
-    @PositiveOrZero(message = "El stock debe ser mayor o igual a cero 0")
+    @NotNull(message = "El stock no puede ser nulo")
+    @PositiveOrZero(message = "El stock debe ser mayor o igual que cero")
     @Column(nullable = false)
     private Integer stock;
 
-    // Constructor
+    // Constructores
+    public Producto() {}
 
     public Producto(String nombre, Double precio, Integer stock) {
         this.nombre = nombre;
@@ -37,6 +38,7 @@ public class Producto {
         this.stock = stock;
     }
 
+    // Getters y Setters
     public Long getId() {
         return id;
     }
@@ -70,7 +72,7 @@ public class Producto {
     }
 
     @Override
-    public String toString(){
+    public String toString() {
         return "Producto{" +
                 "id=" + id +
                 ", nombre='" + nombre + '\'' +

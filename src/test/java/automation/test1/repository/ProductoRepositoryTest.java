@@ -33,12 +33,10 @@ public class ProductoRepositoryTest {
     @Test
     @DisplayName("Debe guardar un producto correctamente")
     void debeGuardarProducto() {
-        // test para guardar productos
+        // Test guardar producto
         Producto producto = new Producto("Smartphone", 599.99, 5);
 
-
         Producto productoGuardado = productoRepository.save(producto);
-
 
         assertThat(productoGuardado).isNotNull();
         assertThat(productoGuardado.getId()).isNotNull();
@@ -50,12 +48,10 @@ public class ProductoRepositoryTest {
     @Test
     @DisplayName("Debe encontrar un producto por ID")
     void debeEncontrarProductoPorId() {
-        // test para encontrar productos por id
+        // Test encontrar producto por id
         Producto producto = entityManager.persistFlushFind(productoTest);
 
-
         Optional<Producto> productoEncontrado = productoRepository.findById(producto.getId());
-
 
         assertThat(productoEncontrado).isPresent();
         assertThat(productoEncontrado.get().getNombre()).isEqualTo("Producto Test");
@@ -66,14 +62,12 @@ public class ProductoRepositoryTest {
     @Test
     @DisplayName("Debe eliminar un producto correctamente")
     void debeEliminarProducto() {
-        // test para eliminar producto
+        // Test eliminar producto
         Producto producto = entityManager.persistFlushFind(productoTest);
         Long productoId = producto.getId();
 
-
         productoRepository.deleteById(productoId);
         entityManager.flush();
-
 
         Optional<Producto> productoEliminado = productoRepository.findById(productoId);
         assertThat(productoEliminado).isEmpty();
@@ -82,14 +76,12 @@ public class ProductoRepositoryTest {
     @Test
     @DisplayName("Debe encontrar productos por nombre (ignorando mayúsculas)")
     void debeEncontrarProductosPorNombre() {
-        // test para encontrar productos por nombre
+        // Test producto encontrado por nombre
         entityManager.persist(new Producto("Laptop Gaming", 1499.99, 3));
         entityManager.persist(new Producto("Laptop Oficina", 899.99, 7));
         entityManager.flush();
 
-
         List<Producto> productos = productoRepository.findByNombreContainingIgnoreCase("laptop");
-
 
         assertThat(productos).hasSize(2);
         assertThat(productos).extracting(Producto::getNombre)
@@ -99,15 +91,13 @@ public class ProductoRepositoryTest {
     @Test
     @DisplayName("Debe encontrar productos disponibles (stock > 0)")
     void debeEncontrarProductosDisponibles() {
-        // test para encontrar productos por stock
+        // Test producto encontrado
         entityManager.persist(new Producto("Producto Disponible", 50.0, 5));
         entityManager.persist(new Producto("Producto Agotado", 75.0, 0));
         entityManager.flush();
 
-
         List<Producto> disponibles = productoRepository.findProductosDisponibles();
 
-        
         assertThat(disponibles).allMatch(p -> p.getStock() > 0);
         assertThat(disponibles).extracting(Producto::getNombre)
                 .doesNotContain("Producto Agotado");

@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/productos")
@@ -44,10 +45,53 @@ public class ProductoController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Producto> actualizarProducto(@PathVariable Long id,
-                                                       @Valid @RequestBody Producto producto) {
+    public ResponseEntity<Producto> actualizarProductoCompleto(@PathVariable Long id,
+                                                               @Valid @RequestBody Producto producto) {
         try {
             Producto productoActualizado = productoService.actualizarProducto(id, producto);
+            return ResponseEntity.ok(productoActualizado);
+        } catch (ProductoNotFoundException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        }
+    }
+
+    @PatchMapping("/{id}")
+    public ResponseEntity<Producto> actualizarProductoParcial(@PathVariable Long id,
+                                                              @RequestBody Producto producto) {
+        try {
+            Producto productoActualizado = productoService.actualizarProductoParcial(id, producto);
+            return ResponseEntity.ok(productoActualizado);
+        } catch (ProductoNotFoundException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        }
+    }
+
+    @PatchMapping("/{id}/stock")
+    public ResponseEntity<Producto> actualizarStock(@PathVariable Long id,
+                                                    @RequestBody Map<String, Integer> stockData) {
+        try {
+            Integer nuevoStock = stockData.get("stock");
+            if (nuevoStock == null || nuevoStock < 0) {
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
+            }
+
+            Producto productoActualizado = productoService.actualizarStock(id, nuevoStock);
+            return ResponseEntity.ok(productoActualizado);
+        } catch (ProductoNotFoundException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        }
+    }
+
+    @PatchMapping("/{id}/precio")
+    public ResponseEntity<Producto> actualizarPrecio(@PathVariable Long id,
+                                                     @RequestBody Map<String, Double> precioData) {
+        try {
+            Double nuevoPrecio = precioData.get("precio");
+            if (nuevoPrecio == null || nuevoPrecio <= 0) {
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
+            }
+
+            Producto productoActualizado = productoService.actualizarPrecio(id, nuevoPrecio);
             return ResponseEntity.ok(productoActualizado);
         } catch (ProductoNotFoundException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
@@ -76,7 +120,7 @@ public class ProductoController {
         return ResponseEntity.ok(productos);
     }
 
-    // Manejo de excepciones
+    // Manejo global de excepciones
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<String> manejarArgumentoIlegal(IllegalArgumentException e) {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.getMessage());
